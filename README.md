@@ -8,9 +8,9 @@ All-in-one Paper server display and original built-in group/permission manager.
 
 - YAML group and user storage, multiple group parents, inheritance cycle checks, priorities, prefixes/suffixes, wildcard/negative nodes in UltraTAB's own permission checks, and Bukkit permission attachments.
 - Per-user permission nodes and group assignment commands.
-- TAB header/footer, rank prefix/suffix and configurable rank icons (custom glyphs need a compatible resource pack).
+- TAB header/footer profiles per world/group, rank prefix/suffix and configurable rank icons (custom glyphs need a compatible resource pack).
 - Animated text frames and built-in player/server placeholders. Group prefix/suffix text can include animation tokens such as `<anim:rainbow>`.
-- Sidebar scoreboard, configurable multi-profile BossBars, ActionBar profiles, join/quit/death messages, join title sequences and chat formatting.
+- Sidebar scoreboard, configurable multi-profile BossBars (permission/world filters), ActionBar profiles, join/quit/death messages, scheduled join title sequences and chat formatting.
 - Admin GUI at `/ultratab gui` with core display toggles and reload.
 - `/ultratab debug` server metrics and `/ultratab validate` configuration diagnostics.
 - `/ultratab leaderboard kills`, `/ultratab leaderboard deaths`, `/ultratab leaderboard mob-kills`.
@@ -31,7 +31,7 @@ All-in-one Paper server display and original built-in group/permission manager.
 - `/ultratab gui|reload|debug|validate|leaderboard <type>`
 - `/spawn` (all players), `/setspawn` (permission: `ultratab.setspawn`)
 
-## BossBar profiles
+## TAB header/footer profiles\n\nEdit `profiles` in `tablist.yml`. Each profile may filter by `worlds` and `groups`, then define its own `header` and `footer` lists. The first matching profile is used.\n\n## BossBar profiles
 
 Edit `plugins/UltraTAB/bossbar.yml`. Each entry under `bars` can have `enabled`, `title`, `color`, `style`, `progress`, `permission`, and `worlds`. Multiple enabled profiles may display together.
 
