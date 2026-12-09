@@ -2,6 +2,9 @@ package com.ultratab.commands;
 
 import com.ultratab.UltraTAB;
 import com.ultratab.gui.AdminGUI;
+import com.ultratab.leaderboard.LeaderboardService;
+import com.ultratab.analytics.AnalyticsService;
+import org.bukkit.Statistic;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.command.*;
@@ -20,7 +23,7 @@ public final class UltraTabCommand implements CommandExecutor {
 
     @Override public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (args.length == 0 || args[0].equalsIgnoreCase("help")) {
-            msg(sender, "&e/ultratab gui | reload | /tb groupcreate <name> | group <...> | user <player> ...");
+            msg(sender, "&e/ultratab gui | reload | debug | leaderboard <type> | /tb groupcreate <name> | group <...> | user <player> ...");
             return true;
         }
         if (args[0].equalsIgnoreCase("gui")) {
@@ -30,6 +33,30 @@ public final class UltraTabCommand implements CommandExecutor {
         }
         if (args[0].equalsIgnoreCase("reload")) {
             if (admin(sender)) { plugin.reloadAll(); msg(sender, "&aReloaded."); }
+            return true;
+        }
+        if (args[0].equalsIgnoreCase("debug")) {
+            if (!admin(sender)) return true;
+            AnalyticsService stats = new AnalyticsService();
+            msg(sender, "&eOnline: &f" + stats.online() + " &eTPS: &f" + String.format(Locale.US, "%.2f", stats.tps()));
+            msg(sender, "&eMemory: &f" + stats.usedMemoryMb() + "/" + stats.maxMemoryMb() + " MB &eUptime: &f" + stats.uptimeSeconds() + "s");
+            msg(sender, "&eWorlds: &f" + stats.worldCount() + " &eLoaded chunks: &f" + stats.loadedChunks());
+            return true;
+        }
+        if (args[0].equalsIgnoreCase("leaderboard")) {
+            if (!admin(sender)) return true;
+            if (args.length < 2) { msg(sender, "&c/ultratab leaderboard <kills|deaths|mob-kills>"); return true; }
+            Statistic stat = switch (args[1].toLowerCase(Locale.ROOT)) {
+                case "kills" -> Statistic.PLAYER_KILLS;
+                case "deaths" -> Statistic.DEATHS;
+                case "mob-kills" -> Statistic.MOB_KILLS;
+                default -> null;
+            };
+            if (stat == null) { msg(sender, "&cUnknown leaderboard type."); return true; }
+            msg(sender, "&6Top " + args[1] + ":");
+            int place = 1;
+            for (LeaderboardService.Entry entry : new LeaderboardService().top(stat, 10))
+                msg(sender, "&e" + place++ + ". &f" + entry.player() + " &7- &a" + entry.value());
             return true;
         }
         if (args[0].equalsIgnoreCase("groupcreate") && args.length >= 2) {
