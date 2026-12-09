@@ -19,8 +19,8 @@ public final class TitleManager {
             long delay = 0L;
             for (Map<?, ?> frame : sequence) {
                 long wait = delay;
-                String title = String.valueOf(frame.getOrDefault("title", "&6Welcome"));
-                String subtitle = String.valueOf(frame.getOrDefault("subtitle", ""));
+                String title = String.valueOf(frame.containsKey("title") ? frame.get("title") : "&6Welcome");
+                String subtitle = String.valueOf(frame.containsKey("subtitle") ? frame.get("subtitle") : "");
                 int fadeIn = Math.max(0, number(frame.get("fade-in"), cfg.getInt("titles.join.fade-in", 10)));
                 int stay = Math.max(0, number(frame.get("stay"), cfg.getInt("titles.join.stay", 50)));
                 int fadeOut = Math.max(0, number(frame.get("fade-out"), cfg.getInt("titles.join.fade-out", 10)));
