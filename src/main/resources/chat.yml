@@ -1,0 +1,6 @@
+chat:
+  enabled: true
+  format: "%ultratab_prefix%%player_name%%ultratab_suffix% &8» &f%message%"
+  per-world: {}
+  group-formats: {}
+  rgb-enabled: true
