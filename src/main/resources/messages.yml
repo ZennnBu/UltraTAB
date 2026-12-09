@@ -1,0 +1,5 @@
+messages:
+  first-join: '&aWelcome %player_name% to the server for the first time!'
+  death: '&7%player_name% died.'
+  reload: '&aUltraTAB configuration reloaded.'
+  no-permission: '&cYou do not have permission.'
