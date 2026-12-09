@@ -138,13 +138,20 @@ public final class PermissionManager {
     }
     private String meta(UUID id, String key) {
         return userParents(id).stream().filter(this::hasGroup)
-            .max(Comparator.comparingInt(g -> groups.getInt("groups." + g + ".priority")))
+            .filter(g -> !groups.getString("groups." + g + "." + key, "").isEmpty())
+            .max(Comparator.comparingInt(g -> groups.getInt("groups." + g + "." + key + "-priority",
+                    groups.getInt("groups." + g + ".priority", 0))))
             .map(g -> groups.getString("groups." + g + "." + key, "")).orElse("");
     }
     public String getPrefix(UUID id) { return meta(id, "prefix"); }
     public String getSuffix(UUID id) { return meta(id, "suffix"); }
     public void setMeta(String group, String key, String value) {
-        groups.set("groups." + group.toLowerCase(Locale.ROOT) + "." + key, value);
+        setMeta(group, key, value, getPriority(group));
+    }
+    public void setMeta(String group, String key, String value, int priority) {
+        String path = "groups." + group.toLowerCase(Locale.ROOT) + ".";
+        groups.set(path + key, value);
+        groups.set(path + key + "-priority", priority);
         save(); reapplyAll();
     }
     public int getPriority(String group) { return groups.getInt("groups." + group.toLowerCase(Locale.ROOT) + ".priority", 0); }
