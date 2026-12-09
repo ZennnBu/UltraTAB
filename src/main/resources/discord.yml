@@ -1,0 +1,11 @@
+# Optional webhook notifications. Keep webhook-url private.
+discord:
+  enabled: false
+  webhook-url: ""
+  events:
+    join: false
+    quit: false
+    death: false
+    admin-actions: true
+    permission-changes: true
+  username: "UltraTAB"
