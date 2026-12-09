@@ -1,8 +1,116 @@
 package com.ultratab.commands;
-import com.ultratab.UltraTAB;import com.ultratab.gui.AdminGUI;import org.bukkit.entity.Player;import org.bukkit.Bukkit;import org.bukkit.OfflinePlayer;import org.bukkit.command.*;import java.util.*;
-public final class UltraTabCommand implements CommandExecutor{
- private final UltraTAB p;public UltraTabCommand(UltraTAB p){this.p=p;}private void msg(CommandSender s,String m){s.sendMessage(p.color("&6[UltraTAB] &f"+m));}private boolean admin(CommandSender s){if(s.hasPermission("ultratab.admin"))return true;msg(s,"&cNo permission.");return false;}
- public boolean onCommand(CommandSender s,Command c,String l,String[] a){if(a.length==0||a[0].equalsIgnoreCase("help")){msg(s,"&e/tb groupcreate <name> | /tb group <list|remove|info|...> | /tb user <player> pt <set|remove|list> | /ultratab gui | /ultratab reload");return true;}if(a[0].equalsIgnoreCase("gui")){if(!admin(s))return true;if(!(s instanceof Player player)){msg(s,"&cOnly players can open the GUI.");return true;}new AdminGUI(p).open(player);return true;}if(a[0].equalsIgnoreCase("reload")){if(admin(s)){p.reloadAll();msg(s,"&aReloaded.");}return true;}if(a[0].equalsIgnoreCase("groupcreate")&&a.length>1){if(admin(s))msg(s,p.permissions().createGroup(a[1])?"&aGroup created.":"&cAlready exists.");return true;}if(a[0].equalsIgnoreCase("group"))return group(s,a);if(a[0].equalsIgnoreCase("user"))return user(s,a);msg(s,"&cUnknown command.");return true;}
- private boolean group(CommandSender s,String[] a){if(!admin(s))return true;var pm=p.permissions();if(a.length==2&&a[1].equalsIgnoreCase("list")){msg(s,"&eGroups: &f"+pm.groupNames());return true;}if(a.length>=3&&a[1].equalsIgnoreCase("remove")){msg(s,pm.removeGroup(a[2])?"&aRemoved.":"&cCannot remove.");return true;}if(a.length>=3&&a[1].equalsIgnoreCase("info")){msg(s,"&eParents: "+pm.parents(a[2])+" &ePermissions: "+pm.permissions(a[2]));return true;}if(a.length>=4){String g=a[1],type=a[2].toLowerCase(Locale.ROOT),op=a[3].toLowerCase(Locale.ROOT);if(!pm.hasGroup(g)){msg(s,"&cUnknown group.");return true;}if((type.equals("prefix")||type.equals("suffix"))&&op.equals("clear")){pm.setMeta(g,type,"");msg(s,"&aCleared.");return true;}if((type.equals("prefix")||type.equals("suffix"))&&op.equals("set")&&a.length>=6){pm.setMeta(g,type,String.join(" ",Arrays.copyOfRange(a,5,a.length)));msg(s,"&aUpdated.");return true;}if(type.equals("permit")&&a.length>=5){if(op.equals("give")||op.equals("remove")){pm.permission(g,a[4],op.equals("give"));msg(s,"&aPermission updated.");}else if(op.equals("list"))msg(s,"&e"+pm.permissions(g));return true;}if(type.equals("pt")&&a.length>=5){if(op.equals("set"))msg(s,pm.setParent(g,a[4])?"&aParent added.":"&cInvalid parent or cycle.");else if(op.equals("remove"))msg(s,pm.removeParent(g,a[4])?"&aRemoved.":"&cNot found.");else if(op.equals("list"))msg(s,"&e"+pm.parents(g));return true;}}msg(s,"&c/tb group <name> <prefix|suffix|permit|pt> ...");return true;}
- private boolean user(CommandSender s,String[] a){if(!admin(s))return true;if(a.length<4||!a[2].equalsIgnoreCase("pt")){msg(s,"&c/tb user <player> pt <set|remove|list> [group]");return true;}OfflinePlayer t=Bukkit.getOfflinePlayer(a[1]);var pm=p.permissions();if(a[3].equalsIgnoreCase("list")){msg(s,"&eParents: "+pm.userParents(t.getUniqueId()));return true;}if(a.length<5){msg(s,"&cSpecify group.");return true;}if(a[3].equalsIgnoreCase("set"))msg(s,pm.setUserParent(t.getUniqueId(),a[4])?"&aAssigned.":"&cUnknown group.");else if(a[3].equalsIgnoreCase("remove"))msg(s,pm.removeUserParent(t.getUniqueId(),a[4])?"&aRemoved.":"&cNot assigned.");return true;}
+
+import com.ultratab.UltraTAB;
+import com.ultratab.gui.AdminGUI;
+import org.bukkit.Bukkit;
+import org.bukkit.OfflinePlayer;
+import org.bukkit.command.*;
+import org.bukkit.entity.Player;
+import java.util.Arrays;
+import java.util.Locale;
+
+public final class UltraTabCommand implements CommandExecutor {
+    private final UltraTAB plugin;
+    public UltraTabCommand(UltraTAB plugin) { this.plugin = plugin; }
+    private void msg(CommandSender sender, String message) { sender.sendMessage(plugin.color("&6[UltraTAB] &f" + message)); }
+    private boolean admin(CommandSender sender) {
+        if (sender.hasPermission("ultratab.admin")) return true;
+        msg(sender, "&cNo permission."); return false;
+    }
+
+    @Override public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        if (args.length == 0 || args[0].equalsIgnoreCase("help")) {
+            msg(sender, "&e/ultratab gui | reload | /tb groupcreate <name> | group <...> | user <player> ...");
+            return true;
+        }
+        if (args[0].equalsIgnoreCase("gui")) {
+            if (!admin(sender)) return true;
+            if (!(sender instanceof Player player)) { msg(sender, "&cOnly players can open the GUI."); return true; }
+            new AdminGUI(plugin).open(player); return true;
+        }
+        if (args[0].equalsIgnoreCase("reload")) {
+            if (admin(sender)) { plugin.reloadAll(); msg(sender, "&aReloaded."); }
+            return true;
+        }
+        if (args[0].equalsIgnoreCase("groupcreate") && args.length >= 2) {
+            if (admin(sender)) msg(sender, plugin.permissions().createGroup(args[1]) ? "&aGroup created." : "&cInvalid name or group already exists.");
+            return true;
+        }
+        if (args[0].equalsIgnoreCase("group")) return group(sender, args);
+        if (args[0].equalsIgnoreCase("user")) return user(sender, args);
+        msg(sender, "&cUnknown command. Use /ultratab help."); return true;
+    }
+
+    private boolean group(CommandSender sender, String[] args) {
+        if (!admin(sender)) return true;
+        var pm = plugin.permissions();
+        if (args.length == 2 && args[1].equalsIgnoreCase("list")) { msg(sender, "&eGroups: &f" + pm.groupNames()); return true; }
+        if (args.length >= 3 && args[1].equalsIgnoreCase("remove")) {
+            msg(sender, pm.removeGroup(args[2]) ? "&aGroup removed." : "&cCannot remove group."); return true;
+        }
+        if (args.length >= 3 && args[1].equalsIgnoreCase("info")) {
+            String g = args[2];
+            if (!pm.hasGroup(g)) { msg(sender, "&cUnknown group."); return true; }
+            msg(sender, "&ePriority: &f" + pm.getPriority(g) + " &eParents: &f" + pm.parents(g) + " &ePermissions: &f" + pm.permissions(g));
+            return true;
+        }
+        if (args.length >= 4) {
+            String group = args[1], type = args[2].toLowerCase(Locale.ROOT), action = args[3].toLowerCase(Locale.ROOT);
+            if (!pm.hasGroup(group)) { msg(sender, "&cUnknown group."); return true; }
+            if (type.equals("priority") && action.equals("set") && args.length >= 5) {
+                try { pm.setPriority(group, Integer.parseInt(args[4])); msg(sender, "&aPriority updated."); }
+                catch (NumberFormatException ex) { msg(sender, "&cPriority must be a whole number."); }
+                return true;
+            }
+            if ((type.equals("prefix") || type.equals("suffix")) && action.equals("clear")) {
+                pm.setMeta(group, type, ""); msg(sender, "&aCleared."); return true;
+            }
+            if ((type.equals("prefix") || type.equals("suffix")) && action.equals("set") && args.length >= 6) {
+                pm.setMeta(group, type, String.join(" ", Arrays.copyOfRange(args, 5, args.length)));
+                msg(sender, "&a" + type + " updated."); return true;
+            }
+            if (type.equals("permit")) {
+                if (action.equals("list")) { msg(sender, "&ePermissions: &f" + pm.permissions(group)); return true; }
+                if (args.length >= 5 && (action.equals("give") || action.equals("remove"))) {
+                    pm.permission(group, args[4], action.equals("give")); msg(sender, "&aPermission updated."); return true;
+                }
+            }
+            if (type.equals("pt")) {
+                if (action.equals("list")) { msg(sender, "&eParents: &f" + pm.parents(group)); return true; }
+                if (args.length >= 5 && action.equals("set")) { msg(sender, pm.setParent(group, args[4]) ? "&aParent added." : "&cInvalid parent or inheritance cycle."); return true; }
+                if (args.length >= 5 && action.equals("remove")) { msg(sender, pm.removeParent(group, args[4]) ? "&aParent removed." : "&cParent not found."); return true; }
+            }
+        }
+        msg(sender, "&c/tb group <name> <prefix|suffix|priority|permit|pt> <set|clear|give|remove|list> ...");
+        return true;
+    }
+
+    private boolean user(CommandSender sender, String[] args) {
+        if (!admin(sender)) return true;
+        if (args.length < 3) { msg(sender, "&c/tb user <player> <pt|permit> ..."); return true; }
+        OfflinePlayer target = Bukkit.getOfflinePlayer(args[1]);
+        var pm = plugin.permissions();
+        String section = args[2].toLowerCase(Locale.ROOT);
+        if (section.equals("pt")) {
+            if (args.length < 4) { msg(sender, "&c/tb user <player> pt <set|remove|list> [group]"); return true; }
+            String action = args[3].toLowerCase(Locale.ROOT);
+            if (action.equals("list")) { msg(sender, "&eParents: &f" + pm.userParents(target.getUniqueId())); return true; }
+            if (args.length < 5) { msg(sender, "&cSpecify group."); return true; }
+            if (action.equals("set")) msg(sender, pm.setUserParent(target.getUniqueId(), args[4]) ? "&aGroup assigned." : "&cUnknown group.");
+            else if (action.equals("remove")) msg(sender, pm.removeUserParent(target.getUniqueId(), args[4]) ? "&aGroup removed." : "&cGroup not assigned.");
+            else msg(sender, "&cUse set, remove or list.");
+            return true;
+        }
+        if (section.equals("permit")) {
+            if (args.length < 4) { msg(sender, "&c/tb user <player> permit <give|remove|list> [permission]"); return true; }
+            String action = args[3].toLowerCase(Locale.ROOT);
+            if (action.equals("list")) { msg(sender, "&eUser permissions: &f" + pm.userPermissions(target.getUniqueId())); return true; }
+            if (args.length < 5 || !(action.equals("give") || action.equals("remove"))) {
+                msg(sender, "&cUse give, remove or list with a permission node."); return true;
+            }
+            pm.setUserPermission(target.getUniqueId(), args[4], action.equals("give"));
+            msg(sender, "&aUser permission updated."); return true;
+        }
+        msg(sender, "&cUnknown user subcommand."); return true;
+    }
 }
