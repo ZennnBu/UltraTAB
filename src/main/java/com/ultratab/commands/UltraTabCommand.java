@@ -55,15 +55,15 @@ public final class UltraTabCommand implements CommandExecutor {
         }
         if (args[0].equalsIgnoreCase("leaderboard")) {
             if (!admin(sender)) return true;
-            if (args.length < 2) { msg(sender, "&c/ultratab leaderboard <kills|deaths|mob-kills>"); return true; }
+            if (args.length < 2) { msg(sender, "&c/ultratab leaderboard <kills|deaths|mob-kills|playtime>"); return true; }
             Statistic stat = switch (args[1].toLowerCase(Locale.ROOT)) {
                 case "kills" -> Statistic.PLAYER_KILLS;
                 case "deaths" -> Statistic.DEATHS;
-                case "mob-kills" -> Statistic.MOB_KILLS;
+                case "mob-kills" -> Statistic.MOB_KILLS;\n                case "playtime" -> Statistic.PLAY_ONE_MINUTE;
                 default -> null;
             };
             if (stat == null) { msg(sender, "&cUnknown leaderboard type."); return true; }
-            msg(sender, "&6Top " + args[1] + ":");
+            msg(sender, "&6Top " + args[1] + (args[1].equalsIgnoreCase("playtime") ? " (ticks):" : ":"));
             int place = 1;
             for (LeaderboardService.Entry entry : new LeaderboardService().top(stat, 10))
                 msg(sender, "&e" + place++ + ". &f" + entry.player() + " &7- &a" + entry.value());
