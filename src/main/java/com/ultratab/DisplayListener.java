@@ -14,6 +14,7 @@ public final class DisplayListener implements Listener {
 
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
+        plugin.permissions().apply(event.getPlayer());
         if (plugin.getConfig().getBoolean("displays.join-quit.enabled", true)) {
             String path = event.getPlayer().hasPlayedBefore() ? "displays.join-quit.join" : "messages.first-join";
             String fallback = event.getPlayer().hasPlayedBefore() ? "&a+ %player_name%" : "&aWelcome %player_name%!";
@@ -25,6 +26,7 @@ public final class DisplayListener implements Listener {
 
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
+        plugin.permissions().unapply(event.getPlayer());
         if (plugin.getConfig().getBoolean("displays.join-quit.enabled", true)) {
             event.quitMessage(plugin.color(plugin.parse(event.getPlayer(),
                     plugin.getConfig().getString("displays.join-quit.quit", "&c- %player_name%"))));
