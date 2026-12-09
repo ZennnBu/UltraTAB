@@ -1,10 +1,32 @@
-# Tab layout and optional custom glyphs (requires a generated resource pack).
+# TAB header/footer and rank icons. Profiles override the default header/footer.
 header:
   - '<anim:rainbow>'
   - '&7Welcome %player_name%'
 footer:
   - '&7Online: %online%/%max_players%'
   - '&6play.example.net'
+
+profiles:
+  survival:
+    worlds:
+      - world
+    groups: []
+    header:
+      - '&6&lSURVIVAL'
+      - '&7Welcome %player_name%'
+    footer:
+      - '&eOnline: %online%'
+  staff:
+    worlds: []
+    groups:
+      - admin
+      - moderator
+    header:
+      - '&c&lSTAFF NETWORK'
+      - '&7Staff member: %player_name%'
+    footer:
+      - '&7Staff tools enabled'
+
 sorting:
   mode: GROUP_PRIORITY
   fallback: PLAYER_NAME
