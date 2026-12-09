@@ -162,7 +162,7 @@ public final class UltraTAB extends JavaPlugin {
     }
 
     private void updateBossBar(Player player) {
-        if (!getConfig().getBoolean("displays.bossbar.enabled", true)) {
+        if (!getConfig().getBoolean("displays.bossbar.enabled", false)) {
             BossBar old = bars.remove(player.getUniqueId());
             if (old != null) old.removePlayer(player);
         } else {
