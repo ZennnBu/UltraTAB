@@ -27,7 +27,7 @@ public final class UltraTAB extends JavaPlugin {
         saveDefaultConfig();
         for (String file : List.of("groups.yml", "users.yml", "animations.yml", "scoreboard.yml",
                 "tablist.yml", "bossbar.yml", "objectives.yml", "leaderboard.yml", "nametags.yml",
-                "messages.yml", "worlds.yml", "placeholders.yml")) saveIfMissing(file);
+                "messages.yml", "worlds.yml", "placeholders.yml", "titles.yml")) saveIfMissing(file);
         animationsConfig = YamlConfiguration.loadConfiguration(new File(getDataFolder(), "animations.yml"));
         permissions = new PermissionManager(this);
         permissions.load();
