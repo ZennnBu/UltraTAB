@@ -44,7 +44,8 @@ public final class UltraTabCommand implements CommandExecutor {
         if (args[0].equalsIgnoreCase("validate")) {
             if (!admin(sender)) return true;
             validate(sender); return true;
-        }\n        if (args[0].equalsIgnoreCase("debug")) {
+        }
+        if (args[0].equalsIgnoreCase("debug")) {
             if (!admin(sender)) return true;
             AnalyticsService stats = new AnalyticsService();
             msg(sender, "&eOnline: &f" + stats.online() + " &eTPS: &f" + String.format(Locale.US, "%.2f", stats.tps()));
