@@ -54,6 +54,7 @@ public final class UltraTAB extends JavaPlugin {
         Objects.requireNonNull(getCommand("setspawn")).setExecutor(spawnCommand);
         getServer().getPluginManager().registerEvents(new DisplayListener(this), this);
         getServer().getPluginManager().registerEvents(new AdminGUI(this), this);
+        getServer().getPluginManager().registerEvents(new com.ultratab.gui.ManagementGUI(this), this);
         long period = Math.max(10, getConfig().getLong("settings.update-interval-ticks", 20));
         getServer().getScheduler().runTaskTimer(this, this::refreshDisplays, 1L, period);
         getLogger().info("UltraTAB enabled (Paper 1.21.11 / Java 25 target).");
@@ -134,8 +135,7 @@ public final class UltraTAB extends JavaPlugin {
         if (selectedPath != null) lines = tabConfig.getStringList(selectedPath);
         else if (tabConfig != null && !tabConfig.getStringList(part).isEmpty()) lines = tabConfig.getStringList(part);
         else lines = getConfig().getStringList("displays.tab." + part);
-        return net.kyori.adventure.text.Component.text(String.join("
-",
+        return net.kyori.adventure.text.Component.text(String.join("\n",
                 lines.stream().map(line -> parse(player, line)).toList()));
     }
 
@@ -158,12 +158,12 @@ public final class UltraTAB extends JavaPlugin {
                 player.setPlayerListName(parse(player, icon + "%ultratab_prefix%%player_name%%ultratab_suffix%"));
             }
             if (getConfig().getBoolean("displays.scoreboard.enabled", true)) updateScoreboard(player);
-            if (nametags != null) nametags.refresh();
             updateBossBar(player);
             String actionbar = actionbarMessage(player);
             if (actionbar != null && !actionbar.isBlank())
                 player.sendActionBar(net.kyori.adventure.text.Component.text(actionbar));
         }
+        if (nametags != null) nametags.refresh();
     }
 
     private void updateScoreboard(Player player) {
