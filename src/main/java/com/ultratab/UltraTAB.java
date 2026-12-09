@@ -5,6 +5,7 @@ import com.ultratab.commands.UltraTabCommand;
 import com.ultratab.commands.SpawnCommand;
 import com.ultratab.gui.AdminGUI;
 import com.ultratab.nametags.NametagManager;
+import com.ultratab.leaderboard.LeaderboardHologramManager;
 import com.ultratab.permissions.PermissionManager;
 import com.ultratab.placeholders.PlaceholderEngine;
 import org.bukkit.Bukkit;
@@ -21,6 +22,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class UltraTAB extends JavaPlugin {
     private PermissionManager permissions;
     private NametagManager nametags;
+    private LeaderboardHologramManager leaderboardHolograms;
     private AnimationEngine animations;
     private PlaceholderEngine placeholders;
     private SpawnManager spawnManager;
@@ -41,6 +43,8 @@ public final class UltraTAB extends JavaPlugin {
         loadFeatureConfigs();
         permissions = new PermissionManager(this);
         nametags = new NametagManager(this);
+        leaderboardHolograms = new LeaderboardHologramManager(this);
+        leaderboardHolograms.start();
         permissions.load();
         spawnManager = new SpawnManager(this);
         chatStyles = new PlayerChatStyleManager(this);
@@ -72,6 +76,7 @@ public final class UltraTAB extends JavaPlugin {
     }
 
     public PermissionManager permissions() { return permissions; }
+    public LeaderboardHologramManager leaderboardHolograms() { return leaderboardHolograms; }
     public SpawnManager spawnManager() { return spawnManager; }
     public PlayerChatStyleManager chatStyles() { return chatStyles; }
     public YamlConfiguration animationsConfig() { return animationsConfig; }
