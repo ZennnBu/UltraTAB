@@ -25,7 +25,7 @@ public final class UltraTAB extends JavaPlugin {
     private PlayerChatStyleManager chatStyles;
     private YamlConfiguration animationsConfig;
     private YamlConfiguration tabConfig;
-    private YamlConfiguration actionbarConfig, chatConfig, titlesConfig, bossbarConfig;
+    private YamlConfiguration actionbarConfig, chatConfig, titlesConfig, bossbarConfig, scoreboardConfig;
     private final Map<UUID, Map<String, BossBar>> profileBars = new ConcurrentHashMap<>();
     private final Map<UUID, BossBar> bars = new ConcurrentHashMap<>();
 
@@ -77,6 +77,7 @@ public final class UltraTAB extends JavaPlugin {
         chatConfig = YamlConfiguration.loadConfiguration(new File(getDataFolder(), "chat.yml"));
         titlesConfig = YamlConfiguration.loadConfiguration(new File(getDataFolder(), "titles.yml"));
         bossbarConfig = YamlConfiguration.loadConfiguration(new File(getDataFolder(), "bossbar.yml"));
+        scoreboardConfig = YamlConfiguration.loadConfiguration(new File(getDataFolder(), "scoreboard.yml"));
     }
     public String chatFormat(Player player) {
         if (chatConfig == null || !chatConfig.getBoolean("chat.enabled", true)) return null;
@@ -160,6 +161,32 @@ public final class UltraTAB extends JavaPlugin {
     }
 
     private void updateScoreboard(Player player) {
+        String group = permissions.getPrimaryGroup(player.getUniqueId());
+        String world = player.getWorld().getName();
+        String selected = null;
+        int selectedPriority = Integer.MIN_VALUE;
+        var profiles = scoreboardConfig == null ? null : scoreboardConfig.getConfigurationSection("profiles");
+        if (profiles != null) for (String key : profiles.getKeys(false)) {
+            String path = "profiles." + key;
+            if (!scoreboardConfig.getBoolean(path + ".enabled", true)) continue;
+            List<String> worlds = scoreboardConfig.getStringList(path + ".worlds");
+            List<String> groups = scoreboardConfig.getStringList(path + ".groups");
+            String permission = scoreboardConfig.getString(path + ".permission", "");
+            if (!worlds.isEmpty() && !worlds.contains(world)) continue;
+            if (!groups.isEmpty() && !groups.contains(group)) continue;
+            if (permission != null && !permission.isBlank() && !player.hasPermission(permission)) continue;
+            int priority = scoreboardConfig.getInt(path + ".priority", 0);
+            if (selected == null || priority > selectedPriority) {
+                selected = path;
+                selectedPriority = priority;
+            }
+        }
+        String title = selected == null
+                ? title
+                : scoreboardConfig.getString(selected + ".title", "&6SERVER");
+        List<String> lines = selected == null
+                ? getConfig().getStringList("displays.scoreboard.lines")
+                : scoreboardConfig.getStringList(selected + ".lines");
         Scoreboard board = player.getScoreboard();
         Objective objective = board.getObjective("ultratab");
         if (objective == null) {
@@ -174,7 +201,7 @@ public final class UltraTAB extends JavaPlugin {
                     getConfig().getString("displays.scoreboard.title", "&6SERVER"))));
             for (String entry : new HashSet<>(board.getEntries())) board.resetScores(entry);
         }
-        List<String> lines = getConfig().getStringList("displays.scoreboard.lines");
+        
         int score = Math.min(15, lines.size());
         for (String line : lines) {
             if (score <= 0) break;
@@ -236,7 +263,7 @@ public final class UltraTAB extends JavaPlugin {
         if (active.isEmpty()) profileBars.remove(player.getUniqueId());
     }
 
-    public void reloadAll() {
+    public void setActionbarEnabled(boolean enabled) {\n        if (actionbarConfig == null) actionbarConfig = new YamlConfiguration();\n        actionbarConfig.set("actionbar.enabled", enabled);\n        try { actionbarConfig.save(new File(getDataFolder(), "actionbar.yml")); } catch (java.io.IOException ex) { getLogger().warning("Could not save actionbar.yml: " + ex.getMessage()); }\n    }\n\n    public void removePlayerBars(Player player) {\n        UUID id = player.getUniqueId();\n        BossBar legacy = bars.remove(id);\n        if (legacy != null) legacy.removePlayer(player);\n        Map<String, BossBar> active = profileBars.remove(id);\n        if (active != null) active.values().forEach(bar -> bar.removePlayer(player));\n    }\n\n    public void reloadAll() {
         reloadConfig();
         animationsConfig = YamlConfiguration.loadConfiguration(new File(getDataFolder(), "animations.yml"));
         tabConfig = YamlConfiguration.loadConfiguration(new File(getDataFolder(), "tablist.yml"));
