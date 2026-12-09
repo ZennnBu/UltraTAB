@@ -41,8 +41,8 @@ public final class DisplayListener implements Listener {
 
     @EventHandler
     public void onChat(AsyncPlayerChatEvent event) {
-        if (!plugin.getConfig().getBoolean("displays.chat.enabled", true)) return;
-        String format = plugin.getConfig().getString("displays.chat.format", "%player_name%: %message%");
-        event.setFormat(plugin.parse(event.getPlayer(), format).replace("%message%", "%2$s"));
+        String format = plugin.chatFormat(event.getPlayer());
+        if (format == null) return;
+        event.setFormat(format.replace("%message%", "%2$s"));
     }
 }
