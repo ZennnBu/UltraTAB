@@ -111,6 +111,29 @@ public final class UltraTAB extends JavaPlugin {
         return color(expanded);
     }
 
+
+    private net.kyori.adventure.text.Component tabTextLines(Player player, String part) {
+        String selectedPath = null;
+        var profiles = tabConfig == null ? null : tabConfig.getConfigurationSection("profiles");
+        if (profiles != null) {
+            String group = permissions.getPrimaryGroup(player.getUniqueId());
+            String world = player.getWorld().getName();
+            for (String key : profiles.getKeys(false)) {
+                String base = "profiles." + key;
+                List<String> worlds = tabConfig.getStringList(base + ".worlds");
+                List<String> groups = tabConfig.getStringList(base + ".groups");
+                if ((worlds.isEmpty() || worlds.contains(world)) && (groups.isEmpty() || groups.contains(group))
+                        && tabConfig.isList(base + "." + part)) selectedPath = base + "." + part;
+            }
+        }
+        List<String> lines;
+        if (selectedPath != null) lines = tabConfig.getStringList(selectedPath);
+        else if (tabConfig != null && !tabConfig.getStringList(part).isEmpty()) lines = tabConfig.getStringList(part);
+        else lines = getConfig().getStringList("displays.tab." + part);
+        return net.kyori.adventure.text.Component.text(String.join("\n",
+                lines.stream().map(line -> parse(player, line)).toList()));
+    }
+
     private net.kyori.adventure.text.Component textLines(Player player, String path) {
         return net.kyori.adventure.text.Component.text(String.join("\n",
                 getConfig().getStringList(path).stream().map(line -> parse(player, line)).toList()));
@@ -119,8 +142,8 @@ public final class UltraTAB extends JavaPlugin {
     public void refreshDisplays() {
         for (Player player : Bukkit.getOnlinePlayers()) {
             if (getConfig().getBoolean("displays.tab.enabled", true)) {
-                player.sendPlayerListHeaderAndFooter(textLines(player, "displays.tab.header"),
-                        textLines(player, "displays.tab.footer"));
+                player.sendPlayerListHeaderAndFooter(tabTextLines(player, "header"),
+                        tabTextLines(player, "footer"));
                 String icon = "";
                 if (tabConfig != null && tabConfig.getBoolean("icons.enabled", false)) {
                     icon = tabConfig.getString("icons.rank-icons." + permissions.getPrimaryGroup(player.getUniqueId()),
