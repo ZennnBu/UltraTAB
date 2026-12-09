@@ -1,0 +1,7 @@
+leaderboards:
+  kills:
+    enabled: false
+    stat: PLAYER_KILLS
+    title: '&6Top Kills'
+    limit: 10
+    refresh-seconds: 60
