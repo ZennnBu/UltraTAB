@@ -41,7 +41,10 @@ public final class UltraTabCommand implements CommandExecutor {
             if (admin(sender)) { plugin.reloadAll(); msg(sender, "&aReloaded."); }
             return true;
         }
-        if (args[0].equalsIgnoreCase("validate")) {\n            if (!admin(sender)) return true;\n            validate(sender); return true;\n        }\n        if (args[0].equalsIgnoreCase("debug")) {
+        if (args[0].equalsIgnoreCase("validate")) {
+            if (!admin(sender)) return true;
+            validate(sender); return true;
+        }\n        if (args[0].equalsIgnoreCase("debug")) {
             if (!admin(sender)) return true;
             AnalyticsService stats = new AnalyticsService();
             msg(sender, "&eOnline: &f" + stats.online() + " &eTPS: &f" + String.format(Locale.US, "%.2f", stats.tps()));
@@ -115,7 +118,7 @@ public final class UltraTabCommand implements CommandExecutor {
 
     private boolean chat(CommandSender sender, String[] args) {
         if (!admin(sender)) return true;
-        if (args.length < 5 || !args[1].equalsIgnoreCase("color")) {
+        if (args.length < 4 || !args[1].equalsIgnoreCase("color")) {
             msg(sender, "&c/tb chat color <color> [glowing] <player>");
             return true;
         }
