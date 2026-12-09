@@ -4,21 +4,28 @@ settings:
 displays:
   tab:
     enabled: true
-    header: ['&6&lUltraTAB', '&7Welcome, &f%player_name%']
-    footer: ['&7Online: &f%online%', '&6play.example.net']
+    header: ['<anim:rainbow>', '&7Welcome, &f%player_name%']
+    footer: ['&7Online: &f%online%/%max_players%', '&6play.example.net']
   scoreboard:
     enabled: true
-    title: '&6&lSERVER'
-    lines: ['&7%date%', '&8&m----------------', '&fPlayer: &e%player_name%', '&fRank: &e%ultratab_group%', '&fOnline: &e%online%', '&8&m----------------', '&6play.example.net']
+    title: '<anim:pulse>'
+    lines: ['&7%date% &8| &7%time%', '&8&m----------------', '&fPlayer: &e%player_name%', '&fRank: &e%ultratab_group%', '&fPing: &e%player_ping%ms', '&fOnline: &e%online%/%max_players%', '&8&m----------------', '&6play.example.net']
   bossbar:
     enabled: false
-    title: '&6Welcome to the server!'
+    title: '&6Welcome %player_name%!'
     color: YELLOW
     style: SOLID
     progress: 1.0
   actionbar:
     enabled: false
     message: '&eWelcome, %player_name%!'
+  title:
+    enabled: false
+    title: '&6&lWELCOME'
+    subtitle: '&f%player_name%'
+    fade-in: 10
+    stay: 50
+    fade-out: 10
   chat:
     enabled: true
     format: '%ultratab_prefix%%player_name%%ultratab_suffix% &8» &f%message%'
@@ -40,3 +47,4 @@ modules:
   image-renderer: false
   custom-fonts: false
   resource-pack-manager: true
+  custom-scoreboard-background: false
