@@ -1,6 +1,46 @@
 package com.ultratab;
-import org.bukkit.event.*;import org.bukkit.event.player.*;
-public final class DisplayListener implements Listener{private final UltraTAB plugin;public DisplayListener(UltraTAB p){plugin=p;}
- @EventHandler public void join(PlayerJoinEvent e){if(plugin.getConfig().getBoolean("displays.join-quit.enabled",true))e.joinMessage(plugin.color(plugin.parse(e.getPlayer(),plugin.getConfig().getString("displays.join-quit.join","&a+ %player_name%"))));plugin.getServer().getScheduler().runTask(plugin,plugin::refreshDisplays);}
- @EventHandler public void quit(PlayerQuitEvent e){if(plugin.getConfig().getBoolean("displays.join-quit.enabled",true))e.quitMessage(plugin.color(plugin.parse(e.getPlayer(),plugin.getConfig().getString("displays.join-quit.quit","&c- %player_name%"))));}
- @EventHandler public void chat(AsyncPlayerChatEvent e){if(!plugin.getConfig().getBoolean("displays.chat.enabled",true))return;String f=plugin.getConfig().getString("displays.chat.format","%player_name%: %message%");e.setFormat(plugin.parse(e.getPlayer(),f).replace("%message%","%2$s"));}}
+
+import com.ultratab.titles.TitleManager;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.AsyncPlayerChatEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.entity.PlayerDeathEvent;
+
+public final class DisplayListener implements Listener {
+    private final UltraTAB plugin;
+    public DisplayListener(UltraTAB plugin) { this.plugin = plugin; }
+
+    @EventHandler
+    public void onJoin(PlayerJoinEvent event) {
+        if (plugin.getConfig().getBoolean("displays.join-quit.enabled", true)) {
+            String path = event.getPlayer().hasPlayedBefore() ? "displays.join-quit.join" : "messages.first-join";
+            String fallback = event.getPlayer().hasPlayedBefore() ? "&a+ %player_name%" : "&aWelcome %player_name%!";
+            event.joinMessage(plugin.color(plugin.parse(event.getPlayer(), plugin.getConfig().getString(path, fallback))));
+        }
+        new TitleManager(plugin).sendJoinTitle(event.getPlayer());
+        plugin.getServer().getScheduler().runTask(plugin, plugin::refreshDisplays);
+    }
+
+    @EventHandler
+    public void onQuit(PlayerQuitEvent event) {
+        if (plugin.getConfig().getBoolean("displays.join-quit.enabled", true)) {
+            event.quitMessage(plugin.color(plugin.parse(event.getPlayer(),
+                    plugin.getConfig().getString("displays.join-quit.quit", "&c- %player_name%"))));
+        }
+    }
+
+    @EventHandler
+    public void onDeath(PlayerDeathEvent event) {
+        String message = plugin.getConfig().getString("messages.death", "");
+        if (!message.isBlank()) event.deathMessage(plugin.color(plugin.parse(event.getEntity(), message)));
+    }
+
+    @EventHandler
+    public void onChat(AsyncPlayerChatEvent event) {
+        if (!plugin.getConfig().getBoolean("displays.chat.enabled", true)) return;
+        String format = plugin.getConfig().getString("displays.chat.format", "%player_name%: %message%");
+        event.setFormat(plugin.parse(event.getPlayer(), format).replace("%message%", "%2$s"));
+    }
+}
