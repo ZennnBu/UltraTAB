@@ -30,7 +30,7 @@ public final class UltraTabCommand implements CommandExecutor {
 
     @Override public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (args.length == 0 || args[0].equalsIgnoreCase("help")) {
-            msg(sender, "&e/ultratab gui | reload | debug | leaderboard <type> | /tb groupcreate <name> | group <...> | user <player> ...");
+            msg(sender, "&e/ultratab gui | reload | debug | leaderboard <type> | /tb ldr spawn here|<x> <y> <z> | groupcreate <name> | group <...> | user <player> ...");
             return true;
         }
         if (args[0].equalsIgnoreCase("gui")) {
@@ -72,6 +72,20 @@ public final class UltraTabCommand implements CommandExecutor {
                     return true;
                 }
                 success = plugin.leaderboardHolograms().spawn(player);
+            } else if (args.length == 3 && args[2].contains(",")) {
+                try {
+                    String[] coordinates = args[2].split(",");
+                    if (coordinates.length != 3) throw new NumberFormatException();
+                    if (!(sender instanceof Player player)) {
+                        msg(sender, "&cConsole ke liye /tb ldr spawn <world> <x> <y> <z> use karein.");
+                        return true;
+                    }
+                    success = plugin.leaderboardHolograms().spawn(player.getWorld(),
+                            Double.parseDouble(coordinates[0]), Double.parseDouble(coordinates[1]), Double.parseDouble(coordinates[2]));
+                } catch (NumberFormatException ex) {
+                    msg(sender, "&cCoordinates x,y,z format me dein.");
+                    return true;
+                }
             } else if (args.length == 5 || args.length == 6) {
                 try {
                     org.bukkit.World world;
