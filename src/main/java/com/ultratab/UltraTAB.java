@@ -72,7 +72,6 @@ public final class UltraTAB extends JavaPlugin {
 
     public void refreshDisplays() {
         for (Player player : Bukkit.getOnlinePlayers()) {
-            permissions.apply(player);
             if (getConfig().getBoolean("displays.tab.enabled", true)) {
                 player.sendPlayerListHeaderAndFooter(textLines(player, "displays.tab.header"),
                         textLines(player, "displays.tab.footer"));
