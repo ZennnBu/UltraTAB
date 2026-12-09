@@ -1,7 +1,14 @@
 leaderboards:
   kills:
-    enabled: false
+    enabled: true
     stat: PLAYER_KILLS
     title: '&6Top Kills'
     limit: 10
     refresh-seconds: 60
+
+holograms:
+  enabled: true
+  title: '&6&lSERVER LEADERBOARDS'
+  entries: 3
+  refresh-seconds: 60
+  locations: {}
