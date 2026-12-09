@@ -26,7 +26,8 @@ public final class DisplayListener implements Listener {
 
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
-        plugin.permissions().unapply(event.getPlayer());\n        plugin.removePlayerBars(event.getPlayer());
+        plugin.permissions().unapply(event.getPlayer());
+        plugin.removePlayerBars(event.getPlayer());
         if (plugin.getConfig().getBoolean("displays.join-quit.enabled", true)) {
             event.quitMessage(plugin.color(plugin.parse(event.getPlayer(),
                     plugin.getConfig().getString("displays.join-quit.quit", "&c- %player_name%"))));
