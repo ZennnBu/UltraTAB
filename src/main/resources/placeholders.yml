@@ -1,0 +1,5 @@
+# Built-in placeholders are always enabled. Optional PlaceholderAPI hook can be enabled later.
+cache:
+  enabled: true
+  ttl-ticks: 10
+custom: {}
