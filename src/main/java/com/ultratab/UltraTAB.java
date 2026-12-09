@@ -4,6 +4,7 @@ import com.ultratab.animation.AnimationEngine;
 import com.ultratab.commands.UltraTabCommand;
 import com.ultratab.commands.SpawnCommand;
 import com.ultratab.gui.AdminGUI;
+import com.ultratab.nametags.NametagManager;
 import com.ultratab.permissions.PermissionManager;
 import com.ultratab.placeholders.PlaceholderEngine;
 import org.bukkit.Bukkit;
@@ -19,6 +20,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public final class UltraTAB extends JavaPlugin {
     private PermissionManager permissions;
+    private NametagManager nametags;
     private AnimationEngine animations;
     private PlaceholderEngine placeholders;
     private SpawnManager spawnManager;
@@ -38,6 +40,7 @@ public final class UltraTAB extends JavaPlugin {
         tabConfig = YamlConfiguration.loadConfiguration(new File(getDataFolder(), "tablist.yml"));
         loadFeatureConfigs();
         permissions = new PermissionManager(this);
+        nametags = new NametagManager(this);
         permissions.load();
         spawnManager = new SpawnManager(this);
         chatStyles = new PlayerChatStyleManager(this);
@@ -131,12 +134,14 @@ public final class UltraTAB extends JavaPlugin {
         if (selectedPath != null) lines = tabConfig.getStringList(selectedPath);
         else if (tabConfig != null && !tabConfig.getStringList(part).isEmpty()) lines = tabConfig.getStringList(part);
         else lines = getConfig().getStringList("displays.tab." + part);
-        return net.kyori.adventure.text.Component.text(String.join("\n",
+        return net.kyori.adventure.text.Component.text(String.join("
+",
                 lines.stream().map(line -> parse(player, line)).toList()));
     }
 
     private net.kyori.adventure.text.Component textLines(Player player, String path) {
-        return net.kyori.adventure.text.Component.text(String.join("\n",
+        return net.kyori.adventure.text.Component.text(String.join("
+",
                 getConfig().getStringList(path).stream().map(line -> parse(player, line)).toList()));
     }
 
@@ -153,6 +158,7 @@ public final class UltraTAB extends JavaPlugin {
                 player.setPlayerListName(parse(player, icon + "%ultratab_prefix%%player_name%%ultratab_suffix%"));
             }
             if (getConfig().getBoolean("displays.scoreboard.enabled", true)) updateScoreboard(player);
+            if (nametags != null) nametags.refresh();
             updateBossBar(player);
             String actionbar = actionbarMessage(player);
             if (actionbar != null && !actionbar.isBlank())
@@ -261,7 +267,21 @@ public final class UltraTAB extends JavaPlugin {
         if (active.isEmpty()) profileBars.remove(player.getUniqueId());
     }
 
-    public void setActionbarEnabled(boolean enabled) {\n        if (actionbarConfig == null) actionbarConfig = new YamlConfiguration();\n        actionbarConfig.set("actionbar.enabled", enabled);\n        try { actionbarConfig.save(new File(getDataFolder(), "actionbar.yml")); } catch (java.io.IOException ex) { getLogger().warning("Could not save actionbar.yml: " + ex.getMessage()); }\n    }\n\n    public void removePlayerBars(Player player) {\n        UUID id = player.getUniqueId();\n        BossBar legacy = bars.remove(id);\n        if (legacy != null) legacy.removePlayer(player);\n        Map<String, BossBar> active = profileBars.remove(id);\n        if (active != null) active.values().forEach(bar -> bar.removePlayer(player));\n    }\n\n    public void reloadAll() {
+    public void setActionbarEnabled(boolean enabled) {
+        if (actionbarConfig == null) actionbarConfig = new YamlConfiguration();
+        actionbarConfig.set("actionbar.enabled", enabled);
+        try { actionbarConfig.save(new File(getDataFolder(), "actionbar.yml")); } catch (java.io.IOException ex) { getLogger().warning("Could not save actionbar.yml: " + ex.getMessage()); }
+    }
+
+    public void removePlayerBars(Player player) {
+        UUID id = player.getUniqueId();
+        BossBar legacy = bars.remove(id);
+        if (legacy != null) legacy.removePlayer(player);
+        Map<String, BossBar> active = profileBars.remove(id);
+        if (active != null) active.values().forEach(bar -> bar.removePlayer(player));
+    }
+
+    public void reloadAll() {
         reloadConfig();
         animationsConfig = YamlConfiguration.loadConfiguration(new File(getDataFolder(), "animations.yml"));
         tabConfig = YamlConfiguration.loadConfiguration(new File(getDataFolder(), "tablist.yml"));
