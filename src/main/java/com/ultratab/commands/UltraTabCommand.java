@@ -9,6 +9,12 @@ import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.command.*;
 import org.bukkit.entity.Player;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.boss.BarColor;
+import org.bukkit.boss.BarStyle;
+import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Arrays;
 import java.util.Locale;
 
@@ -35,7 +41,7 @@ public final class UltraTabCommand implements CommandExecutor {
             if (admin(sender)) { plugin.reloadAll(); msg(sender, "&aReloaded."); }
             return true;
         }
-        if (args[0].equalsIgnoreCase("debug")) {
+        if (args[0].equalsIgnoreCase("validate")) {\n            if (!admin(sender)) return true;\n            validate(sender); return true;\n        }\n        if (args[0].equalsIgnoreCase("debug")) {
             if (!admin(sender)) return true;
             AnalyticsService stats = new AnalyticsService();
             msg(sender, "&eOnline: &f" + stats.online() + " &eTPS: &f" + String.format(Locale.US, "%.2f", stats.tps()));
@@ -69,6 +75,43 @@ public final class UltraTabCommand implements CommandExecutor {
         msg(sender, "&cUnknown command. Use /ultratab help."); return true;
     }
 
+
+
+    private void validate(CommandSender sender) {
+        List<String> issues = new ArrayList<>();
+        for (String file : List.of("config.yml", "animations.yml", "bossbar.yml", "titles.yml",
+                "tablist.yml", "chat.yml", "actionbar.yml", "scoreboard.yml")) {
+            File target = new File(plugin.getDataFolder(), file);
+            if (!target.isFile()) issues.add("&cMissing file: &f" + file);
+            else {
+                YamlConfiguration.loadConfiguration(target);
+            }
+        }
+        YamlConfiguration boss = YamlConfiguration.loadConfiguration(new File(plugin.getDataFolder(), "bossbar.yml"));
+        var bars = boss.getConfigurationSection("bars");
+        if (bars != null) for (String key : bars.getKeys(false)) {
+            String path = "bars." + key;
+            try { BarColor.valueOf(boss.getString(path + ".color", "YELLOW").toUpperCase(Locale.ROOT)); }
+            catch (IllegalArgumentException ex) { issues.add("&cBossBar " + key + ": invalid color."); }
+            try { BarStyle.valueOf(boss.getString(path + ".style", "SOLID").toUpperCase(Locale.ROOT)); }
+            catch (IllegalArgumentException ex) { issues.add("&cBossBar " + key + ": invalid style."); }
+            double progress = boss.getDouble(path + ".progress", 1.0);
+            if (progress < 0.0 || progress > 1.0) issues.add("&cBossBar " + key + ": progress must be 0.0-1.0.");
+        }
+        YamlConfiguration animations = YamlConfiguration.loadConfiguration(new File(plugin.getDataFolder(), "animations.yml"));
+        var animationSection = animations.getConfigurationSection("animations");
+        if (animationSection != null) for (String key : animationSection.getKeys(false))
+            if (animations.getStringList("animations." + key + ".frames").isEmpty())
+                issues.add("&cAnimation " + key + ": no frames configured.");
+        int lineCount = plugin.getConfig().getStringList("displays.scoreboard.lines").size();
+        if (lineCount > 15) issues.add("&eScoreboard has " + lineCount + " lines; Minecraft sidebar displays at most 15.");
+        if (issues.isEmpty()) {
+            msg(sender, "&aValidation completed: no known configuration issues found.");
+            return;
+        }
+        msg(sender, "&eValidation found " + issues.size() + " issue(s):");
+        for (String issue : issues) msg(sender, issue);
+    }
 
     private boolean chat(CommandSender sender, String[] args) {
         if (!admin(sender)) return true;
