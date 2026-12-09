@@ -10,5 +10,5 @@ public final class AnalyticsService {
  public long maxMemoryMb(){return Runtime.getRuntime().maxMemory()/1048576L;}
  public long uptimeSeconds(){return (System.currentTimeMillis()-started)/1000L;}
  public int worldCount(){return Bukkit.getWorlds().size();}
- public int loadedChunks(){return Bukkit.getWorlds().stream().mapToInt(World::getLoadedChunks).sum();}
+ public int loadedChunks(){return Bukkit.getWorlds().stream().mapToInt(world -> world.getLoadedChunks().length).sum();}
 }
