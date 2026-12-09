@@ -78,7 +78,8 @@ public final class UltraTabCommand implements CommandExecutor {
         if (args.length >= 3 && args[1].equalsIgnoreCase("info")) {
             String g = args[2];
             if (!pm.hasGroup(g)) { msg(sender, "&cUnknown group."); return true; }
-            msg(sender, "&ePriority: &f" + pm.getPriority(g) + " &eParents: &f" + pm.parents(g) + " &ePermissions: &f" + pm.permissions(g));
+            msg(sender, "&ePriority: &f" + pm.getPriority(g) + " &ePrefix: &f" + pm.getPrefixForGroup(g) + " &eSuffix: &f" + pm.getSuffixForGroup(g));
+            msg(sender, "&eParents: &f" + pm.parents(g) + " &ePermissions: &f" + pm.permissions(g));
             return true;
         }
         if (args.length >= 4) {
@@ -93,7 +94,12 @@ public final class UltraTabCommand implements CommandExecutor {
                 pm.setMeta(group, type, ""); msg(sender, "&aCleared."); return true;
             }
             if ((type.equals("prefix") || type.equals("suffix")) && action.equals("set") && args.length >= 6) {
-                pm.setMeta(group, type, String.join(" ", Arrays.copyOfRange(args, 5, args.length)));
+                try {
+                    int metaPriority = Integer.parseInt(args[4]);
+                    pm.setMeta(group, type, String.join(" ", Arrays.copyOfRange(args, 5, args.length)), metaPriority);
+                } catch (NumberFormatException ex) {
+                    msg(sender, "&cPrefix/suffix priority must be a whole number."); return true;
+                }
                 msg(sender, "&a" + type + " updated."); return true;
             }
             if (type.equals("permit")) {
