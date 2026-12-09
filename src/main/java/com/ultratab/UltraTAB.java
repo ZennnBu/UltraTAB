@@ -182,7 +182,7 @@ public final class UltraTAB extends JavaPlugin {
             }
         }
         String title = selected == null
-                ? title
+                ? getConfig().getString("displays.scoreboard.title", "&6SERVER")
                 : scoreboardConfig.getString(selected + ".title", "&6SERVER");
         List<String> lines = selected == null
                 ? getConfig().getStringList("displays.scoreboard.lines")
@@ -192,13 +192,11 @@ public final class UltraTAB extends JavaPlugin {
         if (objective == null) {
             board = Bukkit.getScoreboardManager().getNewScoreboard();
             objective = board.registerNewObjective("ultratab", Criteria.DUMMY,
-                    net.kyori.adventure.text.Component.text(parse(player,
-                            getConfig().getString("displays.scoreboard.title", "&6SERVER"))));
+                    net.kyori.adventure.text.Component.text(parse(player, title)));
             objective.setDisplaySlot(DisplaySlot.SIDEBAR);
             player.setScoreboard(board);
         } else {
-            objective.displayName(net.kyori.adventure.text.Component.text(parse(player,
-                    getConfig().getString("displays.scoreboard.title", "&6SERVER"))));
+            objective.displayName(net.kyori.adventure.text.Component.text(parse(player, title)));
             for (String entry : new HashSet<>(board.getEntries())) board.resetScores(entry);
         }
         
