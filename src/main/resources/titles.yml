@@ -1,0 +1,9 @@
+# Title sequences can use built-in placeholders and <anim:name>.
+titles:
+  join:
+    enabled: true
+    title: '&6&lWELCOME'
+    subtitle: '&f%player_name%'
+    fade-in: 10
+    stay: 50
+    fade-out: 10
