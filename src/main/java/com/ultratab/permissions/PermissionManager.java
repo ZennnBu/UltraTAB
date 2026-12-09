@@ -145,6 +145,12 @@ public final class PermissionManager {
     }
     public String getPrefix(UUID id) { return meta(id, "prefix"); }
     public String getSuffix(UUID id) { return meta(id, "suffix"); }
+    public String getPrefixForGroup(String group) {
+        return groups.getString("groups." + group.toLowerCase(Locale.ROOT) + ".prefix", "");
+    }
+    public String getSuffixForGroup(String group) {
+        return groups.getString("groups." + group.toLowerCase(Locale.ROOT) + ".suffix", "");
+    }
     public void setMeta(String group, String key, String value) {
         setMeta(group, key, value, getPriority(group));
     }
