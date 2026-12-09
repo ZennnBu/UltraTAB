@@ -136,12 +136,23 @@ public final class PermissionManager {
         return userParents(id).stream().filter(this::hasGroup)
             .max(Comparator.comparingInt(g -> groups.getInt("groups." + g + ".priority"))).orElse("default");
     }
+    private void collectMeta(String group, String key, Map<String, Integer> candidates, Set<String> seen) {
+        group = group.toLowerCase(Locale.ROOT);
+        if (!seen.add(group) || !hasGroup(group)) return;
+        String value = groups.getString("groups." + group + "." + key, "");
+        if (!value.isEmpty()) {
+            int priority = groups.getInt("groups." + group + "." + key + "-priority",
+                    groups.getInt("groups." + group + ".priority", 0));
+            candidates.put(group, priority);
+        }
+        for (String parent : parents(group)) collectMeta(parent, key, candidates, seen);
+    }
     private String meta(UUID id, String key) {
-        return userParents(id).stream().filter(this::hasGroup)
-            .filter(g -> !groups.getString("groups." + g + "." + key, "").isEmpty())
-            .max(Comparator.comparingInt(g -> groups.getInt("groups." + g + "." + key + "-priority",
-                    groups.getInt("groups." + g + ".priority", 0))))
-            .map(g -> groups.getString("groups." + g + "." + key, "")).orElse("");
+        Map<String, Integer> candidates = new HashMap<>();
+        for (String group : userParents(id)) collectMeta(group, key, candidates, new HashSet<>());
+        return candidates.entrySet().stream()
+            .max(Map.Entry.comparingByValue())
+            .map(entry -> groups.getString("groups." + entry.getKey() + "." + key, "")).orElse("");
     }
     public String getPrefix(UUID id) { return meta(id, "prefix"); }
     public String getSuffix(UUID id) { return meta(id, "suffix"); }
