@@ -2,6 +2,7 @@ package com.ultratab;
 
 import com.ultratab.animation.AnimationEngine;
 import com.ultratab.commands.UltraTabCommand;
+import com.ultratab.gui.AdminGUI;
 import com.ultratab.permissions.PermissionManager;
 import com.ultratab.placeholders.PlaceholderEngine;
 import org.bukkit.Bukkit;
@@ -27,7 +28,7 @@ public final class UltraTAB extends JavaPlugin {
         saveDefaultConfig();
         for (String file : List.of("groups.yml", "users.yml", "animations.yml", "scoreboard.yml",
                 "tablist.yml", "bossbar.yml", "objectives.yml", "leaderboard.yml", "nametags.yml",
-                "messages.yml", "worlds.yml", "placeholders.yml", "titles.yml")) saveIfMissing(file);
+                "messages.yml", "worlds.yml", "placeholders.yml", "titles.yml", "discord.yml", "images.yml", "resource-pack.yml", "themes.yml", "actionbar.yml", "chat.yml")) saveIfMissing(file);
         animationsConfig = YamlConfiguration.loadConfiguration(new File(getDataFolder(), "animations.yml"));
         permissions = new PermissionManager(this);
         permissions.load();
@@ -37,6 +38,7 @@ public final class UltraTAB extends JavaPlugin {
         Objects.requireNonNull(getCommand("tb")).setExecutor(executor);
         Objects.requireNonNull(getCommand("ultratab")).setExecutor(executor);
         getServer().getPluginManager().registerEvents(new DisplayListener(this), this);
+        getServer().getPluginManager().registerEvents(new AdminGUI(this), this);
         long period = Math.max(10, getConfig().getLong("settings.update-interval-ticks", 20));
         getServer().getScheduler().runTaskTimer(this, this::refreshDisplays, 1L, period);
         getLogger().info("UltraTAB enabled (Paper 1.21.11 / Java 25 target).");
