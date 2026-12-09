@@ -1,4 +1,4 @@
-# Title sequences can use built-in placeholders and <anim:name>.
+# Join title sequences use ticks for delay-ticks.
 titles:
   join:
     enabled: true
@@ -7,3 +7,15 @@ titles:
     fade-in: 10
     stay: 50
     fade-out: 10
+    sequence: []
+    # Example:
+    # sequence:
+    #   - title: '&6&lWELCOME'
+    #     subtitle: '&f%player_name%'
+    #     fade-in: 10
+    #     stay: 35
+    #     fade-out: 10
+    #     delay-ticks: 50
+    #   - title: '&b&lENJOY THE SERVER'
+    #     subtitle: '&7Have fun!'
+    #     delay-ticks: 60
