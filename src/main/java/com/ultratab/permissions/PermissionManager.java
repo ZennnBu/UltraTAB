@@ -147,6 +147,7 @@ public final class PermissionManager {
         groups.set("groups." + group.toLowerCase(Locale.ROOT) + "." + key, value);
         save(); reapplyAll();
     }
+    public int getPriority(String group) { return groups.getInt("groups." + group.toLowerCase(Locale.ROOT) + ".priority", 0); }
     public void setPriority(String group, int priority) {
         groups.set("groups." + group.toLowerCase(Locale.ROOT) + ".priority", priority);
         save(); reapplyAll();
