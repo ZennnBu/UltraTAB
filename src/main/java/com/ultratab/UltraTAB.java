@@ -145,8 +145,7 @@ public final class UltraTAB extends JavaPlugin {
     }
 
     private net.kyori.adventure.text.Component textLines(Player player, String path) {
-        return net.kyori.adventure.text.Component.text(String.join("
-",
+        return net.kyori.adventure.text.Component.text(String.join("\n",
                 getConfig().getStringList(path).stream().map(line -> parse(player, line)).toList()));
     }
 
