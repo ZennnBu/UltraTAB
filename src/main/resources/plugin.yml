@@ -12,8 +12,15 @@ commands:
   tb:
     description: UltraTAB group and permission commands
     permission: ultratab.admin
+  spawn:
+    description: Teleport to the server spawn
+  setspawn:
+    description: Set the server spawn location
+    permission: ultratab.setspawn
 permissions:
   ultratab.admin:
     default: op
   ultratab.gui:
+    default: op
+  ultratab.setspawn:
     default: op
