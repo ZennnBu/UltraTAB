@@ -22,6 +22,7 @@ public final class UltraTAB extends JavaPlugin {
     private AnimationEngine animations;
     private PlaceholderEngine placeholders;
     private YamlConfiguration animationsConfig;
+    private YamlConfiguration tabConfig;
     private final Map<UUID, BossBar> bars = new ConcurrentHashMap<>();
 
     @Override public void onEnable() {
@@ -30,6 +31,7 @@ public final class UltraTAB extends JavaPlugin {
                 "tablist.yml", "bossbar.yml", "objectives.yml", "leaderboard.yml", "nametags.yml",
                 "messages.yml", "worlds.yml", "placeholders.yml", "titles.yml", "discord.yml", "images.yml", "resource-pack.yml", "themes.yml", "actionbar.yml", "chat.yml")) saveIfMissing(file);
         animationsConfig = YamlConfiguration.loadConfiguration(new File(getDataFolder(), "animations.yml"));
+        tabConfig = YamlConfiguration.loadConfiguration(new File(getDataFolder(), "tablist.yml"));
         permissions = new PermissionManager(this);
         permissions.load();
         animations = new AnimationEngine(this);
@@ -75,7 +77,12 @@ public final class UltraTAB extends JavaPlugin {
             if (getConfig().getBoolean("displays.tab.enabled", true)) {
                 player.sendPlayerListHeaderAndFooter(textLines(player, "displays.tab.header"),
                         textLines(player, "displays.tab.footer"));
-                player.setPlayerListName(parse(player, "%ultratab_prefix%%player_name%%ultratab_suffix%"));
+                String icon = "";
+                if (tabConfig != null && tabConfig.getBoolean("icons.enabled", false)) {
+                    icon = tabConfig.getString("icons.rank-icons." + permissions.getPrimaryGroup(player.getUniqueId()),
+                            tabConfig.getString("icons.default", ""));
+                }
+                player.setPlayerListName(parse(player, icon + "%ultratab_prefix%%player_name%%ultratab_suffix%"));
             }
             if (getConfig().getBoolean("displays.scoreboard.enabled", true)) updateScoreboard(player);
             updateBossBar(player);
@@ -134,6 +141,7 @@ public final class UltraTAB extends JavaPlugin {
     public void reloadAll() {
         reloadConfig();
         animationsConfig = YamlConfiguration.loadConfiguration(new File(getDataFolder(), "animations.yml"));
+        tabConfig = YamlConfiguration.loadConfiguration(new File(getDataFolder(), "tablist.yml"));
         permissions.load();
         refreshDisplays();
     }
