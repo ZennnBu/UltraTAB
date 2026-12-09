@@ -1,0 +1,5 @@
+profiles:
+  world:
+    tab-profile: default
+    scoreboard-profile: default
+    bossbar-profile: welcome
