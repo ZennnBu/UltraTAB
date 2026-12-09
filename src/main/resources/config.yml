@@ -1,0 +1,42 @@
+settings:
+  update-interval-ticks: 20
+  storage: yaml
+displays:
+  tab:
+    enabled: true
+    header: ['&6&lUltraTAB', '&7Welcome, &f%player_name%']
+    footer: ['&7Online: &f%online%', '&6play.example.net']
+  scoreboard:
+    enabled: true
+    title: '&6&lSERVER'
+    lines: ['&7%date%', '&8&m----------------', '&fPlayer: &e%player_name%', '&fRank: &e%ultratab_group%', '&fOnline: &e%online%', '&8&m----------------', '&6play.example.net']
+  bossbar:
+    enabled: false
+    title: '&6Welcome to the server!'
+    color: YELLOW
+    style: SOLID
+    progress: 1.0
+  actionbar:
+    enabled: false
+    message: '&eWelcome, %player_name%!'
+  chat:
+    enabled: true
+    format: '%ultratab_prefix%%player_name%%ultratab_suffix% &8» &f%message%'
+  join-quit:
+    enabled: true
+    join: '&a+ &f%player_name%'
+    quit: '&c- &f%player_name%'
+modules:
+  nametags: true
+  objectives: true
+  leaderboard: true
+  animations: true
+  placeholders: true
+  analytics: true
+  gui: true
+  live-editor: true
+  discord-webhook: false
+  network: false
+  image-renderer: false
+  custom-fonts: false
+  resource-pack-manager: true

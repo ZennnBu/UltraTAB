@@ -1,0 +1,7 @@
+groups:
+  default:
+    priority: 0
+    prefix: '&7'
+    suffix: ''
+    parents: []
+    permissions: []

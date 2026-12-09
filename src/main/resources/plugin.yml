@@ -1,0 +1,19 @@
+name: UltraTAB
+version: '${version}'
+main: com.ultratab.UltraTAB
+api-version: '1.21.11'
+author: Zennbu
+description: All-in-one server display and built-in permission management.
+commands:
+  ultratab:
+    description: UltraTAB administration
+    aliases: [ut]
+    permission: ultratab.admin
+  tb:
+    description: UltraTAB group and permission commands
+    permission: ultratab.admin
+permissions:
+  ultratab.admin:
+    default: op
+  ultratab.gui:
+    default: op
