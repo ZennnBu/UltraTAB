@@ -1,0 +1,11 @@
+objectives:
+  health:
+    enabled: false
+    type: HEALTH
+    display-name: '&c❤'
+    slot: BELOW_NAME
+  kills:
+    enabled: false
+    type: PLAYER_KILLS
+    display-name: '&6Kills'
+    slot: SIDEBAR
