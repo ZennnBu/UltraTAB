@@ -1,6 +1,7 @@
 package com.ultratab;
 
 import com.ultratab.titles.TitleManager;
+import net.kyori.adventure.text.Component;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerChatEvent;
@@ -18,7 +19,7 @@ public final class DisplayListener implements Listener {
         if (plugin.getConfig().getBoolean("displays.join-quit.enabled", true)) {
             String path = event.getPlayer().hasPlayedBefore() ? "displays.join-quit.join" : "messages.first-join";
             String fallback = event.getPlayer().hasPlayedBefore() ? "&a+ %player_name%" : "&aWelcome %player_name%!";
-            event.joinMessage(plugin.color(plugin.parse(event.getPlayer(), plugin.getConfig().getString(path, fallback))));
+            event.joinMessage(Component.text(plugin.parse(event.getPlayer(), plugin.getConfig().getString(path, fallback))));
         }
         new TitleManager(plugin).sendJoinTitle(event.getPlayer());
         plugin.getServer().getScheduler().runTask(plugin, plugin::refreshDisplays);
@@ -29,7 +30,7 @@ public final class DisplayListener implements Listener {
         plugin.permissions().unapply(event.getPlayer());
         plugin.removePlayerBars(event.getPlayer());
         if (plugin.getConfig().getBoolean("displays.join-quit.enabled", true)) {
-            event.quitMessage(plugin.color(plugin.parse(event.getPlayer(),
+            event.quitMessage(Component.text(plugin.parse(event.getPlayer(),
                     plugin.getConfig().getString("displays.join-quit.quit", "&c- %player_name%"))));
         }
     }
@@ -37,7 +38,7 @@ public final class DisplayListener implements Listener {
     @EventHandler
     public void onDeath(PlayerDeathEvent event) {
         String message = plugin.getConfig().getString("messages.death", "");
-        if (!message.isBlank()) event.deathMessage(plugin.color(plugin.parse(event.getEntity(), message)));
+        if (!message.isBlank()) event.deathMessage(Component.text(plugin.parse(event.getEntity(), message)));
     }
 
     @EventHandler
