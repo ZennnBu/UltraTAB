@@ -59,6 +59,50 @@ public final class UltraTabCommand implements CommandExecutor {
             msg(sender, "&eWorlds: &f" + stats.worldCount() + " &eLoaded chunks: &f" + stats.loadedChunks());
             return true;
         }
+        if (args[0].equalsIgnoreCase("ldr")) {
+            if (!admin(sender)) return true;
+            if (args.length < 2 || !args[1].equalsIgnoreCase("spawn")) {
+                msg(sender, "&c/tb ldr spawn here | /tb ldr spawn <x> <y> <z> | /tb ldr spawn <world> <x> <y> <z>");
+                return true;
+            }
+            boolean success = false;
+            if (args.length == 3 && args[2].equalsIgnoreCase("here")) {
+                if (!(sender instanceof Player player)) {
+                    msg(sender, "&cConsole ke liye coordinates aur world name use karein.");
+                    return true;
+                }
+                success = plugin.leaderboardHolograms().spawn(player);
+            } else if (args.length == 5 || args.length == 6) {
+                try {
+                    org.bukkit.World world;
+                    int offset;
+                    if (args.length == 5) {
+                        if (!(sender instanceof Player player)) {
+                            msg(sender, "&cConsole ke liye /tb ldr spawn <world> <x> <y> <z> use karein.");
+                            return true;
+                        }
+                        world = player.getWorld();
+                        offset = 2;
+                    } else {
+                        world = Bukkit.getWorld(args[2]);
+                        offset = 3;
+                    }
+                    if (world == null) { msg(sender, "&cWorld not found."); return true; }
+                    double x = Double.parseDouble(args[offset]);
+                    double y = Double.parseDouble(args[offset + 1]);
+                    double z = Double.parseDouble(args[offset + 2]);
+                    success = plugin.leaderboardHolograms().spawn(world, x, y, z);
+                } catch (NumberFormatException ex) {
+                    msg(sender, "&cCoordinates numbers hone chahiye: x y z");
+                    return true;
+                }
+            } else {
+                msg(sender, "&cUse /tb ldr spawn here or /tb ldr spawn <x> <y> <z>.");
+                return true;
+            }
+            msg(sender, success ? "&aReady-made all-in-one leaderboard hologram spawned!" : "&cHologram spawn nahi hua. Check holograms.enabled in leaderboard.yml.");
+            return true;
+        }
         if (args[0].equalsIgnoreCase("leaderboard")) {
             if (!admin(sender)) return true;
             if (args.length >= 2 && args[1].equalsIgnoreCase("gui")) {
