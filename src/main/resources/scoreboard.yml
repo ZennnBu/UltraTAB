@@ -1,0 +1,17 @@
+# Separate scoreboard profiles. First matching profile can be selected by the display engine.
+profiles:
+  default:
+    worlds: []
+    permission: ''
+    priority: 0
+    title: '<anim:pulse>'
+    lines:
+      - '&7%date% &8| &7%time%'
+      - '&8&m----------------'
+      - '&fPlayer: &e%player_name%'
+      - '&fRank: &e%ultratab_group%'
+      - '&fWorld: &e%player_world%'
+      - '&fPing: &e%player_ping%ms'
+      - '&fOnline: &e%online%&7/&e%max_players%'
+      - '&8&m----------------'
+      - '&6play.example.net'
