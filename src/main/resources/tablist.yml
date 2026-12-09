@@ -1,0 +1,16 @@
+# Tab layout and optional custom glyphs (requires a generated resource pack).
+header:
+  - '<anim:rainbow>'
+  - '&7Welcome %player_name%'
+footer:
+  - '&7Online: %online%/%max_players%'
+  - '&6play.example.net'
+sorting:
+  mode: GROUP_PRIORITY
+  fallback: PLAYER_NAME
+icons:
+  enabled: false
+  default: ''
+  # rank-icons:
+  #   admin: '◆'
+  #   moderator: '✦'
