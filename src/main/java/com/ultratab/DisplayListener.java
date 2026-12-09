@@ -43,6 +43,7 @@ public final class DisplayListener implements Listener {
     public void onChat(PlayerChatEvent event) {
         String format = plugin.chatFormat(event.getPlayer());
         if (format == null) return;
-        event.setFormat(format.replace("%message%", "%2$s"));
+        String style = plugin.chatStyles().messagePrefix(event.getPlayer().getUniqueId());
+        event.setFormat(format.replace("%message%", style + "%2$s" + org.bukkit.ChatColor.RESET));
     }
 }
