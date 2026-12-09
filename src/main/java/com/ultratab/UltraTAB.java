@@ -2,6 +2,7 @@ package com.ultratab;
 
 import com.ultratab.animation.AnimationEngine;
 import com.ultratab.commands.UltraTabCommand;
+import com.ultratab.commands.SpawnCommand;
 import com.ultratab.gui.AdminGUI;
 import com.ultratab.permissions.PermissionManager;
 import com.ultratab.placeholders.PlaceholderEngine;
@@ -13,7 +14,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scoreboard.*;
 import java.io.File;
-import java.io.IOException;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -21,6 +21,8 @@ public final class UltraTAB extends JavaPlugin {
     private PermissionManager permissions;
     private AnimationEngine animations;
     private PlaceholderEngine placeholders;
+    private SpawnManager spawnManager;
+    private PlayerChatStyleManager chatStyles;
     private YamlConfiguration animationsConfig;
     private YamlConfiguration tabConfig;
     private YamlConfiguration actionbarConfig, chatConfig, titlesConfig;
@@ -36,11 +38,16 @@ public final class UltraTAB extends JavaPlugin {
         loadFeatureConfigs();
         permissions = new PermissionManager(this);
         permissions.load();
+        spawnManager = new SpawnManager(this);
+        chatStyles = new PlayerChatStyleManager(this);
         animations = new AnimationEngine(this);
         placeholders = new PlaceholderEngine(this);
         UltraTabCommand executor = new UltraTabCommand(this);
         Objects.requireNonNull(getCommand("tb")).setExecutor(executor);
         Objects.requireNonNull(getCommand("ultratab")).setExecutor(executor);
+        SpawnCommand spawnCommand = new SpawnCommand(this);
+        Objects.requireNonNull(getCommand("spawn")).setExecutor(spawnCommand);
+        Objects.requireNonNull(getCommand("setspawn")).setExecutor(spawnCommand);
         getServer().getPluginManager().registerEvents(new DisplayListener(this), this);
         getServer().getPluginManager().registerEvents(new AdminGUI(this), this);
         long period = Math.max(10, getConfig().getLong("settings.update-interval-ticks", 20));
@@ -59,6 +66,8 @@ public final class UltraTAB extends JavaPlugin {
     }
 
     public PermissionManager permissions() { return permissions; }
+    public SpawnManager spawnManager() { return spawnManager; }
+    public PlayerChatStyleManager chatStyles() { return chatStyles; }
     public YamlConfiguration animationsConfig() { return animationsConfig; }
     public YamlConfiguration titlesConfig() { return titlesConfig; }
     private void loadFeatureConfigs() {
