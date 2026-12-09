@@ -123,7 +123,7 @@ public final class UltraTAB extends JavaPlugin {
                 List<String> worlds = tabConfig.getStringList(base + ".worlds");
                 List<String> groups = tabConfig.getStringList(base + ".groups");
                 if ((worlds.isEmpty() || worlds.contains(world)) && (groups.isEmpty() || groups.contains(group))
-                        && tabConfig.isList(base + "." + part)) selectedPath = base + "." + part;
+                        && tabConfig.isList(base + "." + part)) { selectedPath = base + "." + part; break; }
             }
         }
         List<String> lines;
