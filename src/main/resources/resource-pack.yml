@@ -1,0 +1,9 @@
+resource-pack:
+  enabled: false
+  url: ""
+  sha1: ""
+  prompt: "&eUltraTAB optional resource pack"
+  required: false
+  generated-pack:
+    output: "resource-pack/UltraTAB.zip"
+    namespace: "ultratab"
