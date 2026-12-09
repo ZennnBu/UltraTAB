@@ -96,8 +96,8 @@ public final class LeaderboardHologramManager {
             int chunkZ = ((int) Math.floor(z)) >> 4;
             if (!world.isChunkLoaded(chunkX, chunkZ)) continue;
             String tag = "ultratab_leaderboard_" + id;
-            for (TextDisplay candidate : world.getChunkAt(chunkX, chunkZ).getEntitiesByClass(TextDisplay.class)) {
-                if (candidate.getScoreboardTags().contains(tag)) {
+            for (Entity chunkEntity : world.getChunkAt(chunkX, chunkZ).getEntities()) {
+                if (chunkEntity instanceof TextDisplay candidate && candidate.getScoreboardTags().contains(tag)) {
                     config.set(path + ".entity", candidate.getUniqueId().toString());
                     update(candidate);
                     break;
