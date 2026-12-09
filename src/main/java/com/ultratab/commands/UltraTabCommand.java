@@ -2,6 +2,7 @@ package com.ultratab.commands;
 
 import com.ultratab.UltraTAB;
 import com.ultratab.gui.AdminGUI;
+import com.ultratab.gui.ManagementGUI;
 import com.ultratab.leaderboard.LeaderboardService;
 import com.ultratab.analytics.AnalyticsService;
 import org.bukkit.Statistic;
@@ -37,6 +38,11 @@ public final class UltraTabCommand implements CommandExecutor {
             if (!(sender instanceof Player player)) { msg(sender, "&cOnly players can open the GUI."); return true; }
             new AdminGUI(plugin).open(player); return true;
         }
+        if (args[0].equalsIgnoreCase("bossbar")) {
+            if (!admin(sender)) return true;
+            if (!(sender instanceof Player player)) { msg(sender, "&cOnly players can open the editor."); return true; }
+            new ManagementGUI(plugin).openBossbarEditor(player); return true;
+        }
         if (args[0].equalsIgnoreCase("reload")) {
             if (admin(sender)) { plugin.reloadAll(); msg(sender, "&aReloaded."); }
             return true;
@@ -55,15 +61,20 @@ public final class UltraTabCommand implements CommandExecutor {
         }
         if (args[0].equalsIgnoreCase("leaderboard")) {
             if (!admin(sender)) return true;
-            if (args.length < 2) { msg(sender, "&c/ultratab leaderboard <kills|deaths|mob-kills|playtime>"); return true; }
+            if (args.length >= 2 && args[1].equalsIgnoreCase("gui")) {
+                if (!(sender instanceof Player player)) { msg(sender, "&cOnly players can open the GUI."); return true; }
+                new ManagementGUI(plugin).openLeaderboard(player); return true;
+            }
+            if (args.length < 2) { msg(sender, "&c/ultratab leaderboard <kills|deaths|mob-kills|playtime|gui>"); return true; }
             Statistic stat = switch (args[1].toLowerCase(Locale.ROOT)) {
                 case "kills" -> Statistic.PLAYER_KILLS;
                 case "deaths" -> Statistic.DEATHS;
-                case "mob-kills" -> Statistic.MOB_KILLS;\n                case "playtime" -> Statistic.PLAY_ONE_MINUTE;
+                case "mob-kills" -> Statistic.MOB_KILLS;
+                case "playtime" -> Statistic.PLAY_ONE_MINUTE;
                 default -> null;
             };
             if (stat == null) { msg(sender, "&cUnknown leaderboard type."); return true; }
-            msg(sender, "&6Top " + args[1] + (args[1].equalsIgnoreCase("playtime") ? " (ticks):" : ":"));
+            msg(sender, "&6Top " + args[1] + ":");
             int place = 1;
             for (LeaderboardService.Entry entry : new LeaderboardService().top(stat, 10))
                 msg(sender, "&e" + place++ + ". &f" + entry.player() + " &7- &a" + entry.value());
