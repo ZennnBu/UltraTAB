@@ -1,0 +1,13 @@
+themes:
+  active: classic-premium
+  available:
+    classic-premium:
+      primary: "#D6A84B"
+      secondary: "#5B3A8A"
+      background: "#17131F"
+      accent: "#42D9E8"
+    midnight:
+      primary: "#8B5CF6"
+      secondary: "#27213A"
+      background: "#100D18"
+      accent: "#22D3EE"
