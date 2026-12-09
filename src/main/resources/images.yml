@@ -1,0 +1,16 @@
+# URLs are not rendered directly by Minecraft. Images need conversion to resource-pack font glyphs.
+images:
+  enabled: false
+  definitions:
+    server-logo:
+      url: "https://example.com/logo.png"
+      width: 128
+      height: 32
+      scale: 1.0
+      placeholder: "<image:server-logo>"
+  limits:
+    max-bytes: 2097152
+    max-width: 512
+    max-height: 512
+    timeout-ms: 8000
+    https-only: true
