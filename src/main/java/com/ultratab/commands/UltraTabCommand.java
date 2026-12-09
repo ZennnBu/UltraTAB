@@ -63,9 +63,34 @@ public final class UltraTabCommand implements CommandExecutor {
             if (admin(sender)) msg(sender, plugin.permissions().createGroup(args[1]) ? "&aGroup created." : "&cInvalid name or group already exists.");
             return true;
         }
+        if (args[0].equalsIgnoreCase("chat")) return chat(sender, args);
         if (args[0].equalsIgnoreCase("group")) return group(sender, args);
         if (args[0].equalsIgnoreCase("user")) return user(sender, args);
         msg(sender, "&cUnknown command. Use /ultratab help."); return true;
+    }
+
+
+    private boolean chat(CommandSender sender, String[] args) {
+        if (!admin(sender)) return true;
+        if (args.length < 5 || !args[1].equalsIgnoreCase("color")) {
+            msg(sender, "&c/tb chat color <color> [glowing] <player>");
+            return true;
+        }
+        String color = args[2];
+        boolean glowing = args[3].equalsIgnoreCase("glowing");
+        String playerName = glowing ? args[4] : args[3];
+        OfflinePlayer target = Bukkit.getOfflinePlayer(playerName);
+        if (target.getName() == null) {
+            msg(sender, "&cPlayer not found. They must have joined this server before.");
+            return true;
+        }
+        if (!plugin.chatStyles().set(target, color, glowing)) {
+            msg(sender, "&cInvalid color or could not save the chat style.");
+            return true;
+        }
+        msg(sender, "&aChat style set for &f" + target.getName() + "&a: &f" + color
+                + (glowing ? " &6+ glowing-style" : ""));
+        return true;
     }
 
     private boolean group(CommandSender sender, String[] args) {
