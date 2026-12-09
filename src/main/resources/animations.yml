@@ -1,0 +1,13 @@
+# Use <anim:name> in TAB, scoreboard, bossbar, actionbar and title text.
+animations:
+  rainbow:
+    interval-ticks: 5
+    frames:
+      - '&cU&6l&ea&at&bra&9T&5A&dB'
+      - '&6U&el&aa&bt&9ra&5T&dA&cB'
+      - '&eU&al&ba&9t&5ra&dT&cA&6B'
+  pulse:
+    interval-ticks: 10
+    frames:
+      - '&6&l✦ SERVER ✦'
+      - '&e&l✧ SERVER ✧'
