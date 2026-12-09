@@ -1,0 +1,9 @@
+bars:
+  welcome:
+    enabled: false
+    title: '<anim:pulse> &7Welcome %player_name%'
+    color: YELLOW
+    style: SOLID
+    progress: 1.0
+    permission: ''
+    worlds: []
