@@ -125,6 +125,10 @@ public final class UltraTabCommand implements CommandExecutor {
         }
         String color = args[2];
         boolean glowing = args[3].equalsIgnoreCase("glowing");
+        if (glowing && args.length < 5) {
+            msg(sender, "&c/tb chat color <color> glowing <player>");
+            return true;
+        }
         String playerName = glowing ? args[4] : args[3];
         OfflinePlayer target = Bukkit.getOfflinePlayer(playerName);
         if (target.getName() == null) {
