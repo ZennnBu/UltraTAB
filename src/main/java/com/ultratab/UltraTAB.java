@@ -25,7 +25,8 @@ public final class UltraTAB extends JavaPlugin {
     private PlayerChatStyleManager chatStyles;
     private YamlConfiguration animationsConfig;
     private YamlConfiguration tabConfig;
-    private YamlConfiguration actionbarConfig, chatConfig, titlesConfig;
+    private YamlConfiguration actionbarConfig, chatConfig, titlesConfig, bossbarConfig;
+    private final Map<UUID, Map<String, BossBar>> profileBars = new ConcurrentHashMap<>();
     private final Map<UUID, BossBar> bars = new ConcurrentHashMap<>();
 
     @Override public void onEnable() {
@@ -63,6 +64,7 @@ public final class UltraTAB extends JavaPlugin {
     @Override public void onDisable() {
         if (permissions != null) permissions.save();
         bars.values().forEach(BossBar::removeAll);
+        profileBars.values().forEach(map -> map.values().forEach(BossBar::removeAll));
     }
 
     public PermissionManager permissions() { return permissions; }
@@ -74,6 +76,7 @@ public final class UltraTAB extends JavaPlugin {
         actionbarConfig = YamlConfiguration.loadConfiguration(new File(getDataFolder(), "actionbar.yml"));
         chatConfig = YamlConfiguration.loadConfiguration(new File(getDataFolder(), "chat.yml"));
         titlesConfig = YamlConfiguration.loadConfiguration(new File(getDataFolder(), "titles.yml"));
+        bossbarConfig = YamlConfiguration.loadConfiguration(new File(getDataFolder(), "bossbar.yml"));
     }
     public String chatFormat(Player player) {
         if (chatConfig == null || !chatConfig.getBoolean("chat.enabled", true)) return null;
@@ -159,23 +162,55 @@ public final class UltraTAB extends JavaPlugin {
     }
 
     private void updateBossBar(Player player) {
-        if (!getConfig().getBoolean("displays.bossbar.enabled", false)) {
+        if (!getConfig().getBoolean("displays.bossbar.enabled", true)) {
             BossBar old = bars.remove(player.getUniqueId());
             if (old != null) old.removePlayer(player);
-            return;
+        } else {
+            BossBar bar = bars.computeIfAbsent(player.getUniqueId(), id -> {
+                BarColor color;
+                BarStyle style;
+                try { color = BarColor.valueOf(getConfig().getString("displays.bossbar.color", "YELLOW").toUpperCase(Locale.ROOT)); }
+                catch (IllegalArgumentException ex) { color = BarColor.YELLOW; }
+                try { style = BarStyle.valueOf(getConfig().getString("displays.bossbar.style", "SOLID").toUpperCase(Locale.ROOT)); }
+                catch (IllegalArgumentException ex) { style = BarStyle.SOLID; }
+                return Bukkit.createBossBar("", color, style);
+            });
+            bar.setTitle(parse(player, getConfig().getString("displays.bossbar.title", "")));
+            bar.setProgress(Math.max(0.0, Math.min(1.0, getConfig().getDouble("displays.bossbar.progress", 1.0))));
+            if (!bar.getPlayers().contains(player)) bar.addPlayer(player);
         }
-        BossBar bar = bars.computeIfAbsent(player.getUniqueId(), id -> {
-            BarColor color;
-            BarStyle style;
-            try { color = BarColor.valueOf(getConfig().getString("displays.bossbar.color", "YELLOW").toUpperCase(Locale.ROOT)); }
-            catch (IllegalArgumentException ex) { color = BarColor.YELLOW; }
-            try { style = BarStyle.valueOf(getConfig().getString("displays.bossbar.style", "SOLID").toUpperCase(Locale.ROOT)); }
-            catch (IllegalArgumentException ex) { style = BarStyle.SOLID; }
-            return Bukkit.createBossBar("", color, style);
-        });
-        bar.setTitle(parse(player, getConfig().getString("displays.bossbar.title", "")));
-        bar.setProgress(Math.max(0.0, Math.min(1.0, getConfig().getDouble("displays.bossbar.progress", 1.0))));
-        if (!bar.getPlayers().contains(player)) bar.addPlayer(player);
+
+        Map<String, BossBar> active = profileBars.computeIfAbsent(player.getUniqueId(), id -> new HashMap<>());
+        Set<String> wanted = new HashSet<>();
+        var section = bossbarConfig == null ? null : bossbarConfig.getConfigurationSection("bars");
+        if (section != null) for (String key : section.getKeys(false)) {
+            String path = "bars." + key;
+            if (!bossbarConfig.getBoolean(path + ".enabled", false)) continue;
+            String permission = bossbarConfig.getString(path + ".permission", "");
+            if (permission != null && !permission.isBlank() && !player.hasPermission(permission)) continue;
+            List<String> worlds = bossbarConfig.getStringList(path + ".worlds");
+            if (!worlds.isEmpty() && !worlds.contains(player.getWorld().getName())) continue;
+            wanted.add(key);
+            BossBar profile = active.computeIfAbsent(key, ignored -> {
+                BarColor color;
+                BarStyle style;
+                try { color = BarColor.valueOf(bossbarConfig.getString(path + ".color", "YELLOW").toUpperCase(Locale.ROOT)); }
+                catch (IllegalArgumentException ex) { color = BarColor.YELLOW; }
+                try { style = BarStyle.valueOf(bossbarConfig.getString(path + ".style", "SOLID").toUpperCase(Locale.ROOT)); }
+                catch (IllegalArgumentException ex) { style = BarStyle.SOLID; }
+                return Bukkit.createBossBar("", color, style);
+            });
+            profile.setTitle(parse(player, bossbarConfig.getString(path + ".title", key)));
+            profile.setProgress(Math.max(0.0, Math.min(1.0, bossbarConfig.getDouble(path + ".progress", 1.0))));
+            if (!profile.getPlayers().contains(player)) profile.addPlayer(player);
+        }
+        for (String key : new HashSet<>(active.keySet())) {
+            if (!wanted.contains(key)) {
+                BossBar removed = active.remove(key);
+                if (removed != null) removed.removePlayer(player);
+            }
+        }
+        if (active.isEmpty()) profileBars.remove(player.getUniqueId());
     }
 
     public void reloadAll() {
@@ -184,6 +219,8 @@ public final class UltraTAB extends JavaPlugin {
         tabConfig = YamlConfiguration.loadConfiguration(new File(getDataFolder(), "tablist.yml"));
         loadFeatureConfigs();
         permissions.load();
+        for (Map<String, BossBar> map : profileBars.values()) map.values().forEach(BossBar::removeAll);
+        profileBars.clear();
         refreshDisplays();
     }
 }
