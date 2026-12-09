@@ -10,12 +10,13 @@ public final class TitleManager {
     public TitleManager(UltraTAB plugin) { this.plugin = plugin; }
 
     public void sendJoinTitle(Player player) {
-        if (!plugin.getConfig().getBoolean("displays.title.enabled", false)) return;
-        String title = plugin.parse(player, plugin.getConfig().getString("displays.title.title", "&6Welcome"));
-        String subtitle = plugin.parse(player, plugin.getConfig().getString("displays.title.subtitle", "&7%player_name%"));
-        int fadeIn = Math.max(0, plugin.getConfig().getInt("displays.title.fade-in", 10));
-        int stay = Math.max(0, plugin.getConfig().getInt("displays.title.stay", 50));
-        int fadeOut = Math.max(0, plugin.getConfig().getInt("displays.title.fade-out", 10));
+        var cfg = plugin.titlesConfig();
+        if (cfg == null || !cfg.getBoolean("titles.join.enabled", true)) return;
+        String title = plugin.parse(player, cfg.getString("titles.join.title", "&6Welcome"));
+        String subtitle = plugin.parse(player, cfg.getString("titles.join.subtitle", "&7%player_name%"));
+        int fadeIn = Math.max(0, cfg.getInt("titles.join.fade-in", 10));
+        int stay = Math.max(0, cfg.getInt("titles.join.stay", 50));
+        int fadeOut = Math.max(0, cfg.getInt("titles.join.fade-out", 10));
         player.sendTitle(title, subtitle, fadeIn, stay, fadeOut);
     }
 }
