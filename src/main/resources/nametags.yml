@@ -1,0 +1,5 @@
+nametags:
+  enabled: true
+  format: '%ultratab_prefix%%player_name%%ultratab_suffix%'
+  collision: true
+  see-friendly-invisibles: false
