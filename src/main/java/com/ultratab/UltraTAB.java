@@ -23,6 +23,7 @@ public final class UltraTAB extends JavaPlugin {
     private PlaceholderEngine placeholders;
     private YamlConfiguration animationsConfig;
     private YamlConfiguration tabConfig;
+    private YamlConfiguration actionbarConfig, chatConfig, titlesConfig;
     private final Map<UUID, BossBar> bars = new ConcurrentHashMap<>();
 
     @Override public void onEnable() {
@@ -32,6 +33,7 @@ public final class UltraTAB extends JavaPlugin {
                 "messages.yml", "worlds.yml", "placeholders.yml", "titles.yml", "discord.yml", "images.yml", "resource-pack.yml", "themes.yml", "actionbar.yml", "chat.yml")) saveIfMissing(file);
         animationsConfig = YamlConfiguration.loadConfiguration(new File(getDataFolder(), "animations.yml"));
         tabConfig = YamlConfiguration.loadConfiguration(new File(getDataFolder(), "tablist.yml"));
+        loadFeatureConfigs();
         permissions = new PermissionManager(this);
         permissions.load();
         animations = new AnimationEngine(this);
@@ -58,6 +60,36 @@ public final class UltraTAB extends JavaPlugin {
 
     public PermissionManager permissions() { return permissions; }
     public YamlConfiguration animationsConfig() { return animationsConfig; }
+    public YamlConfiguration titlesConfig() { return titlesConfig; }
+    private void loadFeatureConfigs() {
+        actionbarConfig = YamlConfiguration.loadConfiguration(new File(getDataFolder(), "actionbar.yml"));
+        chatConfig = YamlConfiguration.loadConfiguration(new File(getDataFolder(), "chat.yml"));
+        titlesConfig = YamlConfiguration.loadConfiguration(new File(getDataFolder(), "titles.yml"));
+    }
+    public String chatFormat(Player player) {
+        if (chatConfig == null || !chatConfig.getBoolean("chat.enabled", true)) return null;
+        String group = permissions.getPrimaryGroup(player.getUniqueId());
+        String world = player.getWorld().getName();
+        String format = chatConfig.getString("chat.per-world." + world,
+            chatConfig.getString("chat.group-formats." + group, chatConfig.getString("chat.format", "%player_name%: %message%")));
+        return parse(player, format);
+    }
+    private String actionbarMessage(Player player) {
+        if (actionbarConfig == null || !actionbarConfig.getBoolean("actionbar.enabled", false)) return null;
+        String group = permissions.getPrimaryGroup(player.getUniqueId());
+        String world = player.getWorld().getName();
+        String selected = null;
+        var section = actionbarConfig.getConfigurationSection("actionbar.profiles");
+        if (section != null) for (String key : section.getKeys(false)) {
+            String base = "actionbar.profiles." + key;
+            List<String> worlds = actionbarConfig.getStringList(base + ".worlds");
+            List<String> groups = actionbarConfig.getStringList(base + ".groups");
+            if ((worlds.isEmpty() || worlds.contains(world)) && (groups.isEmpty() || groups.contains(group)))
+                selected = actionbarConfig.getString(base + ".message");
+        }
+        if (selected == null) selected = actionbarConfig.getString("actionbar.default.message", "");
+        return parse(player, selected);
+    }
     public String color(String input) { return ChatColor.translateAlternateColorCodes('&', input == null ? "" : input); }
 
     public String parse(Player player, String input) {
@@ -86,10 +118,9 @@ public final class UltraTAB extends JavaPlugin {
             }
             if (getConfig().getBoolean("displays.scoreboard.enabled", true)) updateScoreboard(player);
             updateBossBar(player);
-            if (getConfig().getBoolean("displays.actionbar.enabled", false)) {
-                player.sendActionBar(net.kyori.adventure.text.Component.text(
-                        parse(player, getConfig().getString("displays.actionbar.message", ""))));
-            }
+            String actionbar = actionbarMessage(player);
+            if (actionbar != null && !actionbar.isBlank())
+                player.sendActionBar(net.kyori.adventure.text.Component.text(actionbar));
         }
     }
 
@@ -142,6 +173,7 @@ public final class UltraTAB extends JavaPlugin {
         reloadConfig();
         animationsConfig = YamlConfiguration.loadConfiguration(new File(getDataFolder(), "animations.yml"));
         tabConfig = YamlConfiguration.loadConfiguration(new File(getDataFolder(), "tablist.yml"));
+        loadFeatureConfigs();
         permissions.load();
         refreshDisplays();
     }
