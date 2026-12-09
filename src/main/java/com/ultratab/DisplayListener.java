@@ -3,7 +3,7 @@ package com.ultratab;
 import com.ultratab.titles.TitleManager;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
-import org.bukkit.event.player.AsyncPlayerChatEvent;
+import org.bukkit.event.player.PlayerChatEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
@@ -40,7 +40,7 @@ public final class DisplayListener implements Listener {
     }
 
     @EventHandler
-    public void onChat(AsyncPlayerChatEvent event) {
+    public void onChat(PlayerChatEvent event) {
         String format = plugin.chatFormat(event.getPlayer());
         if (format == null) return;
         event.setFormat(format.replace("%message%", "%2$s"));
